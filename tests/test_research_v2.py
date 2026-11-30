@@ -405,7 +405,7 @@ class V2HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('/api/launch',data)[0],403)
         status,result=self.request('/api/launch',data,extra={'X-Integration-Key':'integration-key'})
         self.assertEqual(status,200);self.assertIn(result['condition_id'],['recommend','delegate'])
-        self.assertEqual(result['config_version'],2)
+        self.assertEqual(result['config_version'],self.store.current()['revision'])
         status,creds=self.request('/api/participant/start',{'launch_token':result['launch_token'],'consent':True})
         self.assertEqual(status,200)
         self.assertEqual(self.store.authenticate(creds['session_token'])[2]['id'],result['condition_id'])

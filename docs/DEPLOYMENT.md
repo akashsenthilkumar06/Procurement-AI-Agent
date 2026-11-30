@@ -28,6 +28,8 @@ The image installs the project from `pyproject.toml`, the same dependency source
 
 Only Caddy publishes ports 80 and 443; the agent port remains on the internal Docker network. Visit your domain and enter `ADMIN_TOKEN`. Researcher cookies are Secure and HttpOnly for remote operation. Participant capabilities are bearer tokens, so HTTPS is required outside local development.
 
+Sign-in-free workspace access applies only to loopback startup and local browser origins. Binding to `0.0.0.0` for a hosted deployment keeps researcher authentication enabled. New databases include an Ozer Game preset; adding it does not change the applied study or enroll participants.
+
 The health endpoint confirms process availability. API calls to a configured LLM still require valid provider credentials and a compatible model. The researcher workspace tells you whether a provider key is configured without displaying it. Set enrollment status to active after running hosted previews; do not simply treat a successful health check as study validation.
 
 ## Operational limits

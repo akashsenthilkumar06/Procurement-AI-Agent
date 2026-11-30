@@ -381,14 +381,14 @@
             <label for="account-display-name">Display name<small>Your name in the workspace.</small></label>
             <div class="settings-actions"><input id="account-display-name" name="display_name" autocomplete="name" maxlength="80"><button class="secondary" type="submit">Save name</button></div>
           </form>
-          <details class="disclosure"><summary>Change password</summary>
+          <details id="password-settings" class="disclosure"><summary>Change password</summary>
             <form id="change-password-form" class="disclosure-content">
               <label>Current password<input name="current_password" type="password" autocomplete="current-password" maxlength="256" required></label>
               <label>New password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>
               <button class="secondary" type="submit">Update password</button>
             </form>
           </details>
-          <div class="settings-row">
+          <div id="browser-login-settings" class="settings-row">
             <div><strong>Browser sign-ins</strong><small id="settings-login-count">Loading…</small></div>
             <div class="settings-actions"><button id="sign-out-others" class="secondary" type="button" disabled>Sign out other browsers</button><button id="researcher-sign-out" class="secondary" type="button">Sign out</button></div>
           </div>

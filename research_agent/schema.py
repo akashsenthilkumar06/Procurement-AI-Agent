@@ -104,6 +104,8 @@ def migrate(db):
     db.execute("""CREATE TABLE IF NOT EXISTS setup_slots (
         id INTEGER PRIMARY KEY, label TEXT NOT NULL COLLATE NOCASE UNIQUE,
         revision_id INTEGER NOT NULL, updated_at REAL NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS workspace_defaults (
+        name TEXT PRIMARY KEY, created_at REAL NOT NULL)""")
     db.execute("""CREATE TABLE IF NOT EXISTS setup_spend (
         id INTEGER PRIMARY KEY, created_at REAL NOT NULL, reserved_micros INTEGER NOT NULL,
         charged_micros INTEGER)""")
@@ -159,4 +161,4 @@ def migrate(db):
         id INTEGER PRIMARY KEY, session_id TEXT NOT NULL, actor_id INTEGER NOT NULL, actor_name TEXT NOT NULL,
         created_at REAL NOT NULL, verdict TEXT NOT NULL, note TEXT NOT NULL)""")
     db.execute("CREATE INDEX IF NOT EXISTS ai_evidence_reviews_session ON ai_evidence_reviews(session_id,id DESC)")
-    db.execute("PRAGMA user_version=14")
+    db.execute("PRAGMA user_version=15")

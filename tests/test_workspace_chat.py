@@ -400,6 +400,7 @@ class WorkspaceChatTests(unittest.TestCase):
         _, (code, result, _) = self.ask("Show me help.")
         self.assertEqual(code, 502, result)
         self.assertEqual(chat_history.list_chats(self.store, 1), [])
+        self.server.local_mode = False
         self.assertEqual(self.request("/api/admin/chats/ask", {"request_id":uid(),"question":"Create an agent"}, signed=False)[0], 403)
         self.assertEqual(self.drafter.call_count, 0)
 

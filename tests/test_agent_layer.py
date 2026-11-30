@@ -500,7 +500,7 @@ class AgentHTTPTests(unittest.TestCase):
         current = self.store.save(active_config, current["revision"])
         code, slots = self.request("/api/admin/setup-slots")
         self.assertEqual(code, 200)
-        self.assertEqual(len(slots), 1)
+        self.assertEqual({slot["label"] for slot in slots}, {"Current setup", "Ozer Game"})
         old_link = self.store.issue_launch("old-participant", active_config["conditions"][0]["id"])
 
         config = study_config("ozer_game", "v1")
@@ -556,6 +556,7 @@ class AgentHTTPTests(unittest.TestCase):
 
     def test_delete_setup_keeps_pinned_sessions_and_protects_active_setup(self):
         current = self.store.current()
+        original_slots = [slot["id"] for slot in self.store.setup_slots()]
         code, saved = self.request("/api/admin/setup-slots", {"label": "Delete me", "config": current["config"]})
         self.assertEqual(code, 200, saved)
         request = {"id": saved["id"], "expected_revision": saved["revision"]}
@@ -568,7 +569,7 @@ class AgentHTTPTests(unittest.TestCase):
                                          preview=True, slot_id=saved["id"], expected_slot_revision=saved["revision"])
         self.assertEqual(self.request(path, request), (200, {"ok": True}))
         self.assertEqual(self.store.current(), current)
-        self.assertEqual([slot["id"] for slot in self.store.setup_slots()], [active["id"]])
+        self.assertEqual([slot["id"] for slot in self.store.setup_slots()], original_slots)
         credentials = self.store.start(launch["launch_token"], True)
         session, _, _ = self.store.authenticate(credentials["session_token"])
         self.assertEqual(session["config_version"], saved["revision"])

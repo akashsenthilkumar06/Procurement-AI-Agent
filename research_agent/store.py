@@ -84,6 +84,37 @@ class Store:
                 db.execute("INSERT INTO setup_slots(label,revision_id,updated_at) VALUES(?,?,?)",
                            ("Current setup", current["id"], now()))
                 db.execute("UPDATE revisions SET source_slot_id=last_insert_rowid() WHERE id=?", (current["id"],))
+            self._install_default_setups(db)
+
+    @staticmethod
+    def _install_default_setups(db):
+        name = "ozer_game_v1"
+        if db.execute("SELECT 1 FROM workspace_defaults WHERE name=?", (name,)).fetchone():
+            return
+        existing = db.execute("""SELECT s.label,r.config_json FROM setup_slots s
+                                  JOIN revisions r ON r.id=s.revision_id""").fetchall()
+        has_ozer = any((json.loads(row["config_json"]).get("case_study") or {}).get("id") == "ozer_game"
+                       for row in existing)
+        timestamp = now()
+        if not has_ozer:
+            from .packs import study_config
+            config = study_config("ozer_game", "v1")
+            config["name"] = "Ozer Game"
+            label = "Ozer Game"
+            labels = {row["label"].casefold() for row in existing}
+            number = 2
+            while label.casefold() in labels:
+                label = f"Ozer Game ({number})"
+                number += 1
+            slot_id = db.execute("""SELECT MAX(
+                COALESCE((SELECT MAX(id) FROM setup_slots),0),
+                COALESCE((SELECT MAX(source_slot_id) FROM revisions),0)
+            ) + 1""").fetchone()[0]
+            revision = db.execute("""INSERT INTO revisions(created_at,config_hash,config_json,kind,source_slot_id)
+                VALUES(?,?,?,'slot',?)""", (timestamp, fingerprint(config), canonical(config), slot_id)).lastrowid
+            db.execute("INSERT INTO setup_slots(id,label,revision_id,updated_at) VALUES(?,?,?,?)",
+                       (slot_id, label, revision, timestamp))
+        db.execute("INSERT INTO workspace_defaults(name,created_at) VALUES(?,?)", (name, timestamp))
 
     @contextlib.contextmanager
     def db(self):

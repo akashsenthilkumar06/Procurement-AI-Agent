@@ -105,7 +105,27 @@ class Handler(BaseHTTPRequestHandler):
         header = self.headers.get("Authorization", "")
         if header.startswith("Bearer ") and len(header) > 7 and secrets.compare_digest(header[7:].encode(), self.server.admin_token.encode()):
             return None
+        if not header and self.local_workspace_access():
+            return accounts.local_account(self.server.store)
         raise PermissionError("Researcher sign-in is required")
+
+    def local_workspace_access(self):
+        if not self.server.local_mode or self.client_address[0] not in ("127.0.0.1", "::1"):
+            return False
+        try:
+            host = urlsplit("http://" + self.headers.get("Host", ""))
+            if (host.hostname not in ("localhost", "127.0.0.1", "::1") or host.username or host.password
+                    or host.path or host.query or host.fragment or (host.port or 80) != self.server.server_port):
+                return False
+            origin = self.headers.get("Origin")
+            if origin is not None:
+                parsed = urlsplit(origin)
+                if (parsed.scheme != "http" or parsed.netloc.lower() != host.netloc.lower()
+                        or parsed.path or parsed.query or parsed.fragment):
+                    return False
+            return self.headers.get("Sec-Fetch-Site") != "cross-site"
+        except ValueError:
+            return False
 
     def session(self):
         header = self.headers.get("Authorization", "")
@@ -148,6 +168,7 @@ class Handler(BaseHTTPRequestHandler):
         path = parsed.path
         if method == "GET" and path == "/api/health":
             return self.send({"ok": True, "version": VERSION, "local_mode": self.server.local_mode,
+                              "local_workspace": self.local_workspace_access(),
                               "accounts_configured": accounts.configured(store),
                               "openai_configured": bool(os.environ.get("OPENAI_API_KEY"))})
         if method == "GET" and path in ("/", "/participate", "/style.css", "/theme.js", "/admin.js", "/participant.js", "/ozer.js", "/research-mark.svg"):
@@ -180,8 +201,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send({"ok": True}, extra_headers=self.login_cookie("", 0))
         if method == "POST" and path == "/api/local-login":
             self.read_json()
-            host = self.headers.get("Host", "").split(":")[0]
-            if not self.server.local_mode or self.client_address[0] != "127.0.0.1" or host not in ("localhost", "127.0.0.1"):
+            if not self.local_workspace_access():
                 raise PermissionError("Local workspace access is unavailable")
             return self.send({"ok": True}, extra_headers=self.login_cookie(accounts.legacy_login(store)))
         if path.startswith("/api/admin/"):
@@ -518,7 +538,7 @@ def main():
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8765")))
     parser.add_argument("--data", default=os.environ.get("DATA_DIR", str(ROOT / "data")))
     args = parser.parse_args()
-    local = args.host == "127.0.0.1"
+    local = args.host in ("127.0.0.1", "localhost")
     admin_token = os.environ.get("ADMIN_TOKEN")
     if not local and (not admin_token or len(admin_token) < 32):
         parser.error("Remote deployment requires ADMIN_TOKEN with at least 32 characters")

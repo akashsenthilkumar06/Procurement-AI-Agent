@@ -42,6 +42,8 @@ On Windows (PowerShell):
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765). Stop with **Ctrl+C**. Restart after editing `.env` or backend code. Run setup again when dependencies change. Study data is saved in `data/`.
 
+Local startup at `127.0.0.1` or `localhost` opens the workspace without sign-in, including when cookies are blocked or an earlier login has expired. Chats and preferences use a local workspace profile. The saved **Ozer Game** preset is added automatically on first startup; it includes both participant roles and works in demo previews without a key. Existing Ozer presets and edits are preserved, and deleting the default keeps it deleted after restart.
+
 You can also install dependencies and start the app in one command: `python3 scripts/setup.py --run` (Windows: `py -3 scripts/setup.py --run`).
 
 ## Optional settings
@@ -62,6 +64,7 @@ In VS Code, install Microsoft's Python extension and choose **Python: Select Int
 | Dependency download fails | Check the connection or package-index configuration and rerun setup. |
 | Python cannot create the environment | Install the `venv`/`ensurepip` support for your Python distribution. |
 | API key is not detected | Check that the file is named `.env`, contains `OPENAI_API_KEY=...`, and sits beside `pyproject.toml`. Restart the server. |
+| Local use asks for researcher sign-in | Pull the latest version, restart with the command above, and open `http://127.0.0.1:8765`. Public or remote mode still requires researcher access. |
 | Address/port already in use | Stop the earlier server or set another `PORT` in `.env`. |
 | PDF has no readable text | Use a text-based PDF, DOCX, TXT, or Markdown file. Scanned PDFs need OCR first. |
 

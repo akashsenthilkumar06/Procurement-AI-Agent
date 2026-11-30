@@ -69,6 +69,12 @@ class EnvironmentStartupTests(unittest.TestCase):
             self.assertNotIn("OPENAI_API_KEY", loaded)
             self.assertEqual(call.args[0], ("127.0.0.1", 8765))
 
+    def test_localhost_startup_uses_local_workspace_mode(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            call, _, _ = self.start(Path(temporary), arguments=("--host", "localhost"))
+            self.assertEqual(call.args[0], ("localhost", 8765))
+            self.assertTrue(call.args[4])
+
 
 if __name__ == "__main__":
     unittest.main()

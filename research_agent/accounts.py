@@ -60,6 +60,15 @@ def configured(store):
         return db.execute("SELECT username IS NOT NULL FROM researcher_accounts WHERE id=1").fetchone()[0] == 1
 
 
+def local_account(store):
+    """Persist local preferences and chats without requiring a browser login."""
+    with store.db() as db:
+        owner = db.execute("SELECT * FROM researcher_accounts WHERE id=1 AND disabled=0").fetchone()
+    if owner is None:
+        raise PermissionError("The local workspace profile is unavailable.")
+    return _public(owner)
+
+
 def legacy_login(store):
     with store.db() as db:
         db.execute("BEGIN IMMEDIATE")

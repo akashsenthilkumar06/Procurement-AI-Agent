@@ -30,6 +30,8 @@ Save the file. The app loads it automatically each time it starts. Skip the key 
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765). Use this same command next time. Stop with **Ctrl+C**; restart after changing `.env`.
 
+Local use opens directly without a researcher sign-in. **Agent setup** includes an **Ozer Game** preset with both roles, ready to preview without an API key. Public hosted workspaces keep researcher sign-in enabled.
+
 ## Create and run a study
 
 1. In **Session chat**, describe your agent—for example, “Create an AI supplier and human buyer agent using OpenAI.” Use **+** to attach a protocol. You can also build one in **Agent setup**.

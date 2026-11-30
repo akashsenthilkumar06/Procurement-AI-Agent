@@ -723,7 +723,8 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request("/api/admin/relay",token="test-admin-key")[0],403)
         self.assertEqual(self.request("/api/participant/message",{"request_id":rid,"content":"Compare"},token)[0],403)
         self.server.local_mode=True
-        self.assertEqual(self.request("/api/admin/relay")[0],403)
+        self.assertEqual(self.request("/api/admin/relay")[0],200)
+        self.assertEqual(self.request("/api/admin/relay",token=token)[0],403)
         status,body,_=self.request("/api/participant/message",{"request_id":rid,"content":"Compare"},token)
         self.assertEqual(status,202);self.assertEqual(json.loads(body)["status"],"pending")
         self.assertEqual(self.request("/api/participant/message",{"request_id":rid,"content":"Compare"},token)[0],202)

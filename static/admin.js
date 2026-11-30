@@ -1349,13 +1349,8 @@ async function initialize() {
   try { researcher = await api("/api/admin/account"); }
   catch (err) {
     if (err.status !== 403) throw err;
-    if (health.local_mode && !health.accounts_configured) {
-      await api("/api/local-login", {});
-      researcher = await api("/api/admin/account");
-    } else {
-      showResearcherLogin();
-      return;
-    }
+    showResearcherLogin();
+    return;
   }
   applyResearcherSettings();
   snapshot = await api("/api/admin/config");
@@ -2298,17 +2293,22 @@ function showResearcherLogin() {
 }
 
 function applyResearcherSettings() {
+  const local = health.local_workspace;
   const configured = Boolean(researcher.username);
-  const canManage = configured && researcher.role === "owner";
+  const canManage = !local && configured && researcher.role === "owner";
   const role = researcher.role === "owner" ? "Owner" : "Researcher";
   const identity = researcher.display_name ? researcher.display_name + " · @" + researcher.username : researcher.username;
-  $("account-summary").textContent = configured ?
+  $("account-heading").textContent = local ? "Workspace profile" : "Account and security";
+  document.querySelector('[data-settings-jump="security-settings"]').textContent = local ? "Workspace profile" : "Account and security";
+  $("account-summary").textContent = local ? "Local workspace. No sign-in is required on this computer." : configured ?
     identity + " · " + role :
     "Create your owner account to sign in with a username and password.";
   $("workspace-account-label").textContent = researcher.display_name || researcher.username || "Local workspace";
   $("workspace-account-label").title = $("workspace-account-label").textContent;
-  $("claim-account-form").classList.toggle("hidden", configured);
-  $("account-controls").classList.toggle("hidden", !configured);
+  $("claim-account-form").classList.toggle("hidden", local || configured);
+  $("account-controls").classList.toggle("hidden", !local && !configured);
+  $("password-settings").classList.toggle("hidden", local);
+  $("browser-login-settings").classList.toggle("hidden", local);
   $("researcher-management").classList.toggle("hidden", !canManage);
   $("researcher-settings-link").classList.toggle("hidden", !canManage);
   document.querySelectorAll("[data-account-preference]").forEach(field => {
@@ -2352,7 +2352,7 @@ async function refreshSettings() {
 }
 
 async function refreshResearchers() {
-  if (!researcher?.username || researcher.role !== "owner") return;
+  if (health.local_workspace || !researcher?.username || researcher.role !== "owner") return;
   const status = $("researchers-status");
   try {
     const accounts = await api("/api/admin/account/researchers");

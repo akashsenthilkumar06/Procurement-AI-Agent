@@ -29,6 +29,7 @@ Timestamps ending in `_at` are server Unix seconds in UTC. Browser `client_wall_
 | provider_spend | reserved_micros, charged_micros, status, request_id | API application-budget ledger in integer micro-USD. Pending/uncertain requests retain the maximum configured reservation. Settled rows use usage-based configured rates. This is separate from provider billing and unrelated API clients. |
 | decisions | outcome_score, score_regret | For supplier selection: the final option’s normalized public weighted score and best public score minus that score. For negotiation: position in the saved public price range, favouring a lower price for buyers and a higher price for suppliers; regret is 1 minus that position score. Null without a recorded choice/price. These are public benchmarks, excluding private bounds, and not observed payoffs or proof of agreement. |
 | revisions | id, created_at, config_hash, config_json | Immutable complete configurations. Researcher-only; contains private information. Archive securely. |
+| workspace_defaults | name, created_at | One-time default-install markers. The Ozer preset is installed once per database without replacing existing study configurations or restoring a deliberately deleted preset. This is workspace metadata, not participant data. |
 
 ## Timing questions
 
